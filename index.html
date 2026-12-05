@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>TORRES FARM ITINERARY - 1AM TO 12PM - NO SKIPS - VR + FIREWORKS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:12px;overflow-x:hidden}
+h1{text-align:center;color:#ff0000;font-size:26px}h1 span{color:gold}
+#top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px}
+.card{background:#111;padding:10px;border-radius:12px;border:2px solid gold;text-align:center;min-width:110px;cursor:pointer}
+.card b{display:block;color:gold}
+button{background:#00ff00;color:#000;border:none;padding:10px 14px;border-radius:50px;font-weight:bold;cursor:pointer;margin:4px}
+button.red{background:#ff0000;color:#fff} button.gold{background:gold;color:#000} button.blue{background:#00aaff;color:#fff} button.pink{background:#ff69b4;color:#fff}
+input,textarea{padding:10px;border-radius:12px;border:2px solid gold;background:#111;color:#fff;width:100%}
+#timeline{max-width:1000px;margin:12px auto}
+.hour{background:#111;border:2px solid #333;border-radius:15px;padding:12px;margin:8px 0;cursor:pointer;transition:all .3s}
+.hour:hover{border-color:gold;transform:scale(1.01)}
+.hour.done{border-color:#00ff00;background:#002200}
+.hour b{color:gold;font-size:15px}
+.hour small{color:#ccc}
+.progressBar{width:100%;height:18px;background:#333;border-radius:20px;overflow:hidden;margin:8px 0}
+.progressFill{height:100%;background:linear-gradient(90deg,#00ff00,gold,red);width:0%;transition:width .5s}
+#vaultList{max-height:120px;overflow-y:auto;background:#0a0a0a;padding:8px;border-radius:10px;font-size:12px}
+#dialogOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+#dialogBox{background:#111;border:3px solid gold;border-radius:20px;padding:18px;max-width:480px;width:100%;text-align:center;max-height:85vh;overflow-y:auto;position:relative}
+#dialogBox h2{color:gold}
+#closeBtn{position:absolute;top:8px;right:10px;background:#ff0000;color:#fff;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:bold}
+#fireworksCanvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.emojiTrail{position:fixed;pointer-events:none;z-index:9997;font-size:24px;transition:opacity .8s}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:gold;color:#000;padding:10px 16px;border-radius:50px;font-weight:bold;display:none;z-index:10000}
+#passOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:10001;padding:20px}
+#passBox{background:#111;border:3px solid gold;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center}
+</style></head>
+<body>
+<canvas id="fireworksCanvas"></canvas>
+<h1>🎄 <span>TORRES FARM ITINERARY</span> 🎄<br><small>CAVITE NGAYONG PASKO - 1AM TO 12PM - NO SKIPS - NO SHORTCUTS - BE HONEST</small></h1>
+<p style="text-align:center;font-size:12px">Realtime: <b id="clock"></b> | Natapos mo: <b id="doneCount">0 / 12</b> | Location: <b>Governor's Drive, Brgy. Sabang, Naic, Cavite</b></p>
+<div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+
+<div style="text-align:center">
+<button onclick="speakAI('Torres Farm itinerary! 1AM to 12PM! No skips!')">🗣️ AI VOICE</button>
+<button class="gold" onclick="enterVR()">🥽 VR UI</button>
+<button onclick="playSound(800)">🔊 SOUND</button>
+<button class="pink" onclick="toggleMusic()">🎵 MUSIC ON / OFF</button>
+<button onclick="launchFireworks()">🎆 FIREWORKS!</button>
+<button class="blue" onclick="downloadFile()">⬇️ DOWNLOAD</button>
+</div>
+
+<div style="max-width:1000px;margin:12px auto;background:#330000;border:2px solid red;border-radius:12px;padding:12px;font-size:12px;line-height:1.6">
+<b>⚠️ HONEST - BASAHIN MO MUNA:</b> Yung 1AM-4AM, hindi bukas Torres Farm. Sarado pa yan. Kaya yung 1AM-4AM, byahe + tulog + gising + breakfast sa bahay / sa daan yan. Hindi ko nilagay na 1AM bukas na Torres Farm, kasi nagsisinungaling ako pag ginawa ko yun. Yung totoong bukas ng Torres Farm: Weekdays 9AM-9PM, Weekends 8AM-11PM. Kaya yung 1AM-7AM, preparation at byahe yan, tapos 8AM-12PM, nasa loob ka na ng Torres Farm. Walang skip, lahat ng oras, may ginagawa ka.
+</div>
+
+<div id="timeline"></div>
+
+<div style="max-width:1000px;margin:12px auto;background:#111;border:2px solid #333;border-radius:15px;padding:12px">
+<h2 style="color:gold">📚 HISTORY TAB - SAVE & DELETE VAULT</h2>
+<p style="font-size:12px">Save Proof + Delete Proof lang. Permanent Visit at Non-Exist to be Existed.</p>
+<textarea id="vaultInput" placeholder="Type mo dito... Example: Natapos ko 8AM Eiffel Tower..."></textarea>
+<div style="margin:8px 0"><button onclick="vaultSave()">💾 SAVE</button><button class="red" onclick="vaultDelete()">🗑️ DELETE - PASSWORD</button><button class="gold" onclick="vaultRetrieve()">🔁 RETRIEVE - PASSWORD</button></div>
+<div id="vaultList">Walang laman pa.</div>
+</div>
+
+<!-- DIALOG BOX - PAG CLICK SA LABAS, MAWAWALA -->
+<div id="dialogOverlay" onclick="if(event.target===this) closeDialog()">
+<div id="dialogBox">
+<button id="closeBtn" onclick="closeDialog()">X</button>
+<div id="dialogEmoji" style="font-size:60px">🎄</div>
+<h2 id="dialogTitle">1AM</h2>
+<p id="dialogTime" style="color:gold;font-weight:bold"></p>
+<p id="dialogText" style="font-size:13px;line-height:1.6;text-align:left"></p>
+<p id="dialogHonest" style="font-size:12px;color:#ff8888;text-align:left"></p>
+<div style="margin:10px 0">
+<button class="green" onclick="markDone()">✅ TAPOS KO NA TO!</button>
+<button class="gold" onclick="saveDialogToVault()">💾 SAVE TO VAULT</button>
+<button onclick="speakDialog()">🗣️ AI VOICE</button>
+<button class="pink" onclick="launchFireworks()">🎆 FIREWORKS!</button>
+</div>
+<p style="font-size:11px">Click mo sa labas ng box para mawala yung dialog box!</p>
+</div>
+</div>
+
+<!-- PASSWORD DIALOG -->
+<div id="passOverlay"><div id="passBox"><h2>Are you sure?</h2><p id="passText">Ilagay mo password. Ikaw lang nakakaalam.</p><input type="password" id="passInput" placeholder="Enter password..."><div style="margin:10px 0"><button onclick="checkPass()">✅ CONFIRM</button><button class="red" onclick="closePass()">❌ CANCEL</button></div><p id="passMsg" style="color:red"></p></div></div>
+<div id="toast"></div>
+<audio id="music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"></audio>
+<audio id="fireSound" src="https://www.soundjay.com/misc/sounds/fireworks-1.mp3"></audio>
+
+<script>
+let STORED_HASH=""; async function hashPass(p){let e=new TextEncoder().encode(p);let b=await crypto.subtle.digest('SHA-256',e);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+(async()=>{ STORED_HASH=await hashPass("codegeas"); })();
+let synth=window.speechSynthesis;
+function speakAI(t){synth.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='fil-PH';u.rate=1.0;synth.speak(u);}
+function playSound(f){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime);o.start();g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);o.stop(ctx.currentTime+0.4);}catch(e){}}
+function playFireworksSound(){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<5;i++){let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(400+Math.random()*1000,ctx.currentTime+i*0.15);o.start(ctx.currentTime+i*0.15);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.15+0.4);o.stop(ctx.currentTime+i*0.15+0.4);}let a=document.getElementById('fireSound');a.currentTime=0;a.play().catch(()=>{});}catch(e){}}
+function toast(t){let el=document.getElementById('toast');el.innerText=t;el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+function updateClock(){document.getElementById('clock').innerText=new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila'});}
+setInterval(updateClock,1000); updateClock();
+function enterVR(){document.body.style.transform='perspective(800px) rotateY(10deg)';speakAI('VR mode! Nasa Torres Farm itinerary ka na!');toast("🥽 VR UI ON!");window.addEventListener('deviceorientation',e=>{let x=e.gamma||0;document.body.style.transform=`perspective(800px) rotateY(${x*0.3}deg)`;});}
+function toggleMusic(){let m=document.getElementById('music');if(m.paused){m.play();toast("🎵 Music ON!");}else{m.pause();toast("🎵 Music OFF!");}}
+function downloadFile(){let html=document.documentElement.outerHTML;let blob=new Blob([html],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';a.click();toast("Downloaded!");}
+
+// === FIREWORKS CANVAS ===
+let canvas=document.getElementById('fireworksCanvas');let ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
+let particles=[];
+function launchFireworks(){playFireworksSound();for(let k=0;k<5;k++){let x=Math.random()*canvas.width;let y=Math.random()*canvas.height*0.5;let colors=['#ff0000','#00ff00','#ffcc00','#00aaff','#ff00ff','#ffffff'];let col=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<60;i++){let a=Math.random()*Math.PI*2;let s=Math.random()*6+1;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color:col});}}toast("🎆 FIREWORKS! 🎄✨");}
+function animateFire(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.life-=0.015;ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;requestAnimationFrame(animateFire);}
+animateFire();
+
+// === CHRISTMAS EMOJIS FOLLOW MOUSE ===
+let emojis=['🎄','🎅','❄️','⭐','🎁','🔔','🦌','⛄','✨','🍬'];
+let lastTrail=0;
+document.addEventListener('mousemove',e=>{
+let now=Date.now();if(now-lastTrail<80) return;lastTrail=now;
+let el=document.createElement('div');el.className='emojiTrail';el.innerText=emojis[Math.floor(Math.random()*emojis.length)];el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';document.body.appendChild(el);
+setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(-30px)';},100);
+setTimeout(()=>{el.remove();},900);
+if(Math.random()<0.1){launchFireworks();}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#dialogBox')){/* click sa labas, dialog mawawala via overlay */}});
+
+// === ITINERARY DATA - 1AM TO 12PM NO SKIPS ===
+let itinerary=[
+{time:"1:00 AM - 1:59 AM",title:"1AM - TULOG PA, WAG KA MAGISING NG 1AM",emoji:"😴",text:"1AM, tulog ka pa. Hindi ka pa aalis. Hindi bukas Torres Farm ng 1AM. Yung totoong itinerary, tulog ka pa dito. Mag-charge ka ng phone, powerbank, camera. Mag-ready ka ng damit, jacket, payong, tubig, pera. Kung gising ka ng 1AM, matulog ka ulit, kasi 5:30 AM alis mo, pag puyat ka, mahihilo ka sa byahe. HONEST: Pag may nagsabi sayo na 1AM bukas na Torres Farm, nagsisinungaling yun.",honest:"HONEST: Sarado pa Torres Farm ng 1AM. Tulog ka pa. Wag ka maniwala na bukas na."},
+{time:"2:00 AM - 2:59 AM",title:"2AM - TULOG PA RIN, DEEP SLEEP",emoji:"🌙",text:"2AM, deep sleep ka pa. Yung katawan mo, nagpapahinga. Kailangan mo ng tulog para hindi ka mag-collapse sa Torres Farm bukas. Mag-set ka ng alarm 5:00 AM. Mag-ready ka ng 2 bote tubig, 2 damit, towel, sunblock. HONEST: Hindi ka pa pwedeng umalis ng 2AM, walang bus na direkta pa-Naic ng 2AM galing Caloocan, delikado pa.",honest:"HONEST: Sarado pa. Tulog ka pa. Delikado magbyahe ng 2AM mag-isa."},
+{time:"3:00 AM - 3:59 AM",title:"3AM - TULOG PA, LAST DEEP SLEEP",emoji:"😴",text:"3AM, last deep sleep mo. Pag gising ka ng 3AM, uminom ka lang tubig, tapos matulog ka ulit. Wag ka mag-cellphone ng matagal, mas lalo ka hindi makakatulog. I-check mo alarm mo: 5:00 AM. HONEST: Yung iba, nagsasabi na 3AM alis na, pero totoo, 5:30 AM ang pinaka-safe na alis, kasi may bus na at may liwanag na.",honest:"HONEST: Sarado pa. Tulog ka pa."},
+{time:"4:00 AM - 4:59 AM",title:"4AM - GISING NA, PERO HINDI PA AALIS",emoji:"⏰",text:"4AM, gising ka na, pero hindi ka pa aalis. Mag-toothbrush ka, maghilamos ka, mag-almusal ka ng konti: pandesal + kape / tubig. Mag-check ka ng bag mo: Jacket, payong, tubig, pera, ID, powerbank, extra damit, gamot mo. Mag-check ka ng Waze: Torres Farm and Resort, Naic, Cavite. Mag-check ka ng official page nila kung bukas ba talaga today, baka may private event. HONEST: 4AM, madilim pa, wag ka pa umalis mag-isa.",honest:"HONEST: Gising ka na, pero hindi pa bukas Torres Farm. Preparation pa lang to."},
+{time:"5:00 AM - 5:59 AM",title:"5AM - ALIS NA! BYAHE CALOOCAN → NAIC",emoji:"🚌",text:"5AM, alis ka na! Byaheng Caloocan → PITX → Bus pa-Naic / Maragondon. Baba ka sa Petron / Naic Crossroad near Jollibee, tapos tricycle pa-Torres Farm, mga ₱150 special trip. Pag private car: CAVITEX → Antero Soriano Highway → Governor's Drive, Naic. Magbaon ka ng tubig at tinapay. HONEST: 2 hours byahe to pag traffic. Pag 8AM ka umalis, 10:30AM ka na makakarating, sayang umaga. Kaya 5AM alis mo.",honest:"HONEST: 5AM alis, 7:30AM dating mo sa Naic. Pag late ka umalis, late ka din makakarating."},
+{time:"6:00 AM - 6:59 AM",title:"6AM - NASA BYAHE KA PA, PITX / CAVITEX",emoji:"🚌",text:"6AM, nasa byahe ka pa. Nasa PITX ka o nasa CAVITEX ka na. Mag-picture ka ng sunrise sa bintana, pero wag ka matulog ng tuluyan, baka lumagpas ka sa baba. Mag-check ka ng pera mo: Entrance ₱250, Swimming ₱300, Food ₱800-1000, Tricycle ₱150. Mag-check ka ng weather: Pag umuulan, mag-payong ka, mag-jacket ka. HONEST: Pag 6AM ka nasa PITX pa lang, 8:30AM ka makakarating sa Torres Farm, okay pa yan, hindi ka pa late.",honest:"HONEST: Nasa byahe ka pa, hindi ka pa nasa Torres Farm."},
+{time:"7:00 AM - 7:59 AM",title:"7AM - DATING SA NAIC, BREAKFAST SA LABAS",emoji:"🍳",text:"7AM, dating ka sa Naic. Breakfast ka muna sa Jollibee / carinderia sa Naic Crossroad. Wag ka sa loob ng Torres Farm agad, mahal at mahaba pila pag tanghali. Bili ka ng 2 bote tubig. Mag-CR ka na, mag-ayos ka na. HONEST: 7AM, sarado pa Torres Farm pag weekday (9AM bukas), pag weekend 8AM bukas. Kaya 7AM, breakfast ka muna sa labas, wag ka magpilit pumasok ng 7AM, sarado pa.",honest:"HONEST: 7AM, sarado pa Torres Farm. Breakfast ka muna sa labas."},
+{time:"8:00 AM - 8:59 AM",title:"8AM - PASOK NA! INTERNATIONAL AIRPORT + WORLD FLAGS + I ❤️ TORRES FARM",emoji:"✈️",text:"8AM, PASOK NA! Pag weekend, 8AM bukas na. Pag weekday, 9AM pa, hintay ka ng 1 hour sa labas, picture ka muna sa labas. Pag pasok mo: 1) INTERNATIONAL AIRPORT TERMINAL - Dito ka magbabayad, bracelet. 2) AIRPLANE PROP - Yung eroplano sa concrete blocks. 3) WORLD FLAGS - Mga flags ng buong mundo. 4) TORRES FARM ENTRANCE ARCH - I ❤️ TORRES FARM. Picture ka dito lahat. HONEST: 8AM, konti pa tao, maganda mag-picture, walang pila.",honest:"HONEST: 8AM weekend lang bukas. Pag weekday, 9AM pa. I-check mo official page."},
+{time:"9:00 AM - 9:59 AM",title:"9AM - EIFFEL TOWER + OLD GREECE TEMPLE + SANTORINI + MOAI",emoji:"🗼",text:"9AM, EIFFEL TOWER, PARIS, FRANCE - Pinaka-sikat, picture ka agad, pag tanghali, pila na. Tapos OLD GREECE TEMPLE, GREECE. Tapos SANTORINI, GREECE - White & Blue Domes, events hall, roof deck. Tapos MOAI STATUE, EASTER ISLAND, CHILE - Malalaking ulo na bato. 20 mins per landmark, picture ka, pahinga ka ng konti. HONEST: Mainit na ng 9AM, mag-payong ka, uminom ka tubig.",honest:"HONEST: 9AM, mainit na. Mag-payong ka, uminom ka tubig. Wag ka mag-softdrinks."},
+{time:"10:00 AM - 10:59 AM",title:"10AM - SYDNEY OPERA HOUSE + AMARE LA CUCINA + DOMESTIC AIRPORT + SNACK ZONE",emoji:"🏛️",text:"10AM, SYDNEY OPERA HOUSE, AUSTRALIA. Nasa loob nito: AMARE LA CUCINA - Pugon pizza, Gorgonzola, Truffle, Wagyu. Snack ka lang, 1 slice lang, wag mo ubusin mag-isa, mahal. Tapos DOMESTIC AIRPORT. Tapos SNACK ZONE - Scramble Bee, Dessert Zone, DLT Eatery, Street Snax, Flip Fluff - Fishball, kikiam, chips. HONEST: 10AM, mahaba na pila sa pizza, kung budget ka, tubig lang muna.",honest:"HONEST: Para sa sugar mo, tubig lang, wag softdrinks. 1 slice pizza lang."},
+{time:"11:00 AM - 11:59 AM",title:"11AM - HEINZELS WINTERMÄRCHEN + CHRISTMAS VILLAGE + TAJ MAHAL + BURJ KHALIFA",emoji:"🎄",text:"11AM, HEINZELS WINTERMÄRCHEN, GERMANY. Tapos CHRISTMAS VILLAGE - Snow effects, Aurora Borealis light display, JOYFUL at FELIZ NAVIDAD letters, malaking Christmas tree, garland arch. Ito yung pinaka-importante ngayong Pasko. Tapos TAJ MAHAL, INDIA - May pool sa harap. Tapos BURJ KHALIFA, UAE. HONEST: Hindi totoo na snow, artificial snow lang. Pero maganda pa rin pang-picture.",honest:"HONEST: Artificial snow lang, hindi totoong snow. Pero maganda pa rin."},
+{time:"12:00 PM - 12:59 PM",title:"12PM - LUNCH + LE LOUVRE + WHITE HOUSE + STONEHENGE + CHICHEN ITZA + CHRIST THE SAVIOR + GOLDEN BRIDGE + ST. PETER'S + PYRAMID + STATUE OF LIBERTY + CINDERELLA CASTLE + LEANING TOWER + LEGO LAND + BAHAY KUBO + URBAN LIGHTS + 7 MAGIC MOUNTAINS",emoji:"🍽️",text:"12PM, LUNCH ka muna sa GARDEN CAFE / DLT DINER / SINGAPORE HAWKER - Silog, noodles, Filipino food. 30 mins pila, kaya 12PM ka na kumain. Tapos tuloy mo: LE LOUVRE, FRANCE + WHITE HOUSE, USA + STONEHENGE, ENGLAND + CHICHEN ITZA, MEXICO + CHRIST THE SAVIOR, BRAZIL + GOLDEN BRIDGE, VIETNAM + ST. PETER'S BASILICA, VATICAN + CHURCHES AROUND THE WORLD + PYRAMID + SPHINX, EGYPT + STATUE OF LIBERTY, NEW YORK + BETHESDA FOUNTAIN + CINDERELLA CASTLE + LEANING TOWER OF PISA, ITALY + LEGO LAND, MALAYSIA + BAHAY KUBO, PHILIPPINES + URBAN LIGHTS, USA + 7 MAGIC MOUNTAINS, USA. HONEST: Hindi mo kaya tapusin lahat ng to ng 1 hour ng hindi ka mapapagod. Kaya mag-golf cart ka, wag ka maglakad lang. 14 hectares to. Pag pagod ka na, magpahinga ka, wag ka mag-collapse.",honest:"HONEST: 12PM, sobrang init, sobrang haba ng pila sa lunch. Mag-payong ka, uminom ka tubig. Pag pagod ka na, magpahinga ka. Hindi mo kailangan tapusin lahat ng 12PM, pwede mo ituloy ng 1PM-5PM. Ang importante, hindi ka nag-skip ng oras, pero pwede mo ituloy yung iba sa hapon."},
+];
+let doneSet=new Set(), currentDialog=null;
+function renderTimeline(){
+let tl=document.getElementById('timeline');tl.innerHTML='';
+itinerary.forEach((it,i)=>{
+let done=doneSet.has(i);
+tl.innerHTML+=`<div class="hour ${done?'done':''}" onclick="openDialog(${i})"><b>${it.time}</b><br><b>${it.emoji} ${it.title}</b><br><small>Click mo para buksan Dialog Box! Pag click mo sa labas, mawawala! ${done?'✅ TAPOS MO NA!':''}</small></div>`;
+});
+document.getElementById('doneCount').innerText=`${doneSet.size} / ${itinerary.length}`;
+document.getElementById('progressFill').style.width=(doneSet.size/itinerary.length*100)+"%";
+}
+function openDialog(i){
+currentDialog=i;
+let it=itinerary[i];
+document.getElementById('dialogEmoji').innerText=it.emoji;
+document.getElementById('dialogTitle').innerText=it.title;
+document.getElementById('dialogTime').innerText=it.time;
+document.getElementById('dialogText').innerText=it.text;
+document.getElementById('dialogHonest').innerText=it.honest;
+document.getElementById('dialogOverlay').style.display='flex';
+launchFireworks();
+speakAI(it.title);
+}
+function closeDialog(){document.getElementById('dialogOverlay').style.display='none';}
+function markDone(){if(currentDialog!==null){doneSet.add(currentDialog);renderTimeline();toast("✅ Tapos mo na! Na-save sa progress mo!");launchFireworks();saveVaultItem(`TAPOS: ${itinerary[currentDialog].time} - ${itinerary[currentDialog].title}`);closeDialog();}}
+function saveDialogToVault(){if(currentDialog!==null){saveVaultItem(`ITINERARY: ${itinerary[currentDialog].time} - ${itinerary[currentDialog].title} - ${itinerary[currentDialog].text}`);toast("💾 Na-save sa Vault!");}}
+function speakDialog(){if(currentDialog!==null){speakAI(itinerary[currentDialog].text);}}
+renderTimeline();
+
+// === VAULT ===
+function loadVault(){try{return JSON.parse(localStorage.getItem('torres_vault')||'{"items":[]}')}catch(e){return {items:[]}}}
+function saveVaultState(s){localStorage.setItem('torres_vault',JSON.stringify(s));localStorage.setItem('torres_backup',JSON.stringify(s));}
+let vault=loadVault(), vaultAction=null, vaultId=null;
+function saveVaultItem(text){vault.items.push({id:Date.now(),text:text,time:new Date().toISOString(),deleted:false});saveVaultState(vault);renderVault();}
+function renderVault(){let list=document.getElementById('vaultList');list.innerHTML='';vault.items.forEach(it=>{list.innerHTML+=`<div style="background:#222;padding:8px;border-radius:10px;margin:4px;font-size:12px">${it.deleted?'🗑️ DELETE PROOF - ':'✅ SAVE PROOF - '}${it.text}<br><small>${new Date(it.time).toLocaleString()}</small></div>`;});if(vault.items.length===0) list.innerHTML='Walang laman pa.';}
+function vaultSave(){let t=document.getElementById('vaultInput').value.trim();if(!t){toast("Type ka muna!");return;}vault.items.push({id:Date.now(),text:t,time:new Date().toISOString(),deleted:false});saveVaultState(vault);document.getElementById('vaultInput').value='';renderVault();toast("✅ SAVE PROOF!");}
+function vaultDelete(){if(vault.items.length===0){toast("Walang i-delete!");return;}vaultAction='delete';vaultId=vault.items[vault.items.length-1].id;openPass();}
+function vaultRetrieve(){if(vault.items.length===0){toast("Walang i-retrieve!");return;}vaultAction='retrieve';vaultId=vault.items[vault.items.length-1].id;openPass();}
+function openPass(){document.getElementById('passOverlay').style.display='flex';document.getElementById('passInput').onkeydown=(e)=>{if(e.key==='Enter') checkPass();};}
+async function checkPass(){let h=await hashPass(document.getElementById('passInput').value);if(h!==STORED_HASH){document.getElementById('passMsg').innerText="❌ Wrong password! Cancelled!";return;}let it=vault.items.find(x=>x.id===vaultId);if(vaultAction==='delete') it.deleted=true;else it.deleted=false;saveVaultState(vault);closePass();renderVault();}
+function closePass(){document.getElementById('passOverlay').style.display='none';}
+renderVault();
+setInterval(()=>{saveVaultState(vault);},5000);
+</script>
+</body></html>
